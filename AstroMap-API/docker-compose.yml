@@ -1,0 +1,112 @@
+services:
+  # -------------- API -----------------
+  app:
+    build: .
+    container_name: astromap-api
+    image: diegodg01/astromap-api:latest
+    environment:
+      db_password: "${ApiDatabasePassword}"
+      db_port: "3306"
+      db_host: "mysql"
+      db_user: "ASTROMAP"
+      db_name: "AstroMap"
+      endpoint_cloudflare: "https://cloudflare.r2.cloudflarestorage.com"
+      aws_secret_key: "${CloudflareSecretKey}"
+      aws_access_key: "${CloudflareAccessKey}"
+      bucket_name: "astromap"
+      bucket_region: "us-east-1"
+      url_bucket: "https://cloudflare.bucket"
+      url_api_tinygs: "https://api.tinygs.com/v1/satellite/"
+      url_tle_tinygs: "https://api.tinygs.com/v1/tinygs_supported.txt"
+    expose:
+      - "8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - backend
+
+  # -------------- NGINX ---------------
+  nginx:
+    image: nginx:1.27.5-alpine
+    container_name: nginx
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+    ports:
+      - "80:80"
+    restart: unless-stopped
+    depends_on:
+      - app
+    networks:
+      - backend
+      - public
+
+  # ----------- Database ----------
+  mysql:
+    image: mysql:8.3
+    container_name: mysql
+    environment:
+      MYSQL_DATABASE: "ASTROMAP"
+      MYSQL_USER: "Astro"
+      MYSQL_PASSWORD: "${ApiDatabasePassword}"
+      MYSQL_ROOT_PASSWORD: "${ApiDatabasePassword}"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
+  # -------------- Redis ---------------
+  redis:
+    image: redis:7.4.3-alpine3.21
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend
+
+  # -------------- Celery ---------------
+  celery_worker:
+    container_name: celery
+    image: diegodg01/astromap-api:latest
+    command:
+      - "/app/.venv/bin/celery"
+      - "-A"
+      - "Celery.celery_app"
+      - "worker"
+      - "--loglevel=INFO"
+    environment:
+      db_password: "${ApiDatabasePassword}"
+      db_port: "3306"
+      db_host: "mysql"
+      db_user: "Astro"
+      db_name: "AstroMap"
+      endpoint_cloudflare: "https://cloudflare.r2.cloudflarestorage.com"
+      aws_secret_key: "${CloudflareSecretKey}"
+      aws_access_key: "${CloudflareAccessKey}"
+      bucket_name: "astromap"
+      bucket_region: "us-east-1"
+      url_bucket: "https://astromap.work"
+      url_api_tinygs: "https://api.tinygs.com/v1/satellite/"
+      url_tle_tinygs: "https://api.tinygs.com/v1/tinygs_supported.txt"
+    depends_on:
+      - redis
+      - app
+    networks:
+      - backend
+
+networks:
+  backend:
+    driver: bridge
+  public:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  redis_data:

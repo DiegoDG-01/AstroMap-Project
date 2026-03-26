@@ -1,0 +1,9 @@
+# Celery init command for Mac OS
+# Add --pool solo for working
+celery -A Celery.celery_app worker --pool solo --loglevel INFO
+
+# Command to create migrations
+peewee_migrate -d migrations create [NAME] -> Read migrations at the new file created
+
+# Command to run migrations
+Run: make_migrations.py

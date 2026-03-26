@@ -1,0 +1,32 @@
+[project]
+name = "back-end"
+version = "2.0.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "django==5.2.1",
+    "django-cors-headers==4.7.0",
+    "django-verify-email==3.0.3",
+    "djangorestframework==3.16.0",
+    "djangorestframework-simplejwt==5.5.0",
+    "djoser==2.3.1",
+    "httpx==0.28.1",
+    "jsonschema==4.23.0",
+    "mysql-connector-python>=9.3.0",
+    "pillow==11.2.1",
+    "pydantic-settings>=2.9.1",
+    "pymemcache>=4.0.0",
+    "rfc3339-validator==0.1.4",
+    "ruff==0.11.10",
+    "shortuuid==1.0.13",
+    "uvicorn==0.34.2",
+]
+
+
+[dependency-groups]
+dev = [
+    "drf-spectacular",
+    "ruff",
+    "python-dotenv",
+]

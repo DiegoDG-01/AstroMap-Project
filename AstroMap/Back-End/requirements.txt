@@ -1,0 +1,24 @@
+# Django REST API
+django == 4.2.14
+djangorestframework == 3.14.0
+
+# Database
+psycopg2-binary == 2.9.5
+psycopg2 == 2.9.5
+
+# Django modules
+# >> Security
+djoser == 2.2.2
+djangorestframework-simplejwt == 5.3.1
+# >> Utils
+Django-Verify-Email == 2.0.3
+django-cors-headers == 4.3.1
+
+# Utilities
+httpx == 0.23.3
+pillow == 10.2.0
+gunicorn == 20.1.0
+shortuuid == 1.0.11
+jsonschema == 4.21.1
+python-dotenv == 1.0.0
+rfc3339-validator == 0.1.4
